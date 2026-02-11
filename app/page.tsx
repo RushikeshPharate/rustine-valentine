@@ -1,65 +1,97 @@
-import Image from "next/image";
+"use client";
+import { useState, useEffect } from "react";
 
-export default function Home() {
+export default function ValentinePage() {
+  const [noCount, setNoCount] = useState(0);
+  const [yesPressed, setYesPressed] = useState(false);
+  const [position, setPosition] = useState({ top: "50%", left: "50%" });
+  const [isClient, setIsClient] = useState(false);
+
+  // Ensure we are on the client to avoid hydration errors with window
+  useEffect(() => {
+    setIsClient(true);
+  }, []);
+
+  const phrases = [
+    "No", "Are you sure?", "Really sure?", "Think again!", 
+    "Last chance!", "Surely not?", "You might regret this!", 
+    "Give it another thought!", "Are you absolutely certain?", 
+    "This could be a mistake!", "Have a heart!", "Don't be so cold!", 
+    "Change of heart?", "Wouldn't you reconsider?", 
+    "Is that your final answer?", "You're breaking my heart ;("
+  ];
+
+  const moveButton = (e?: React.MouseEvent | React.TouchEvent) => {
+    // Prevent default to stop mobile "clicks" after a touch
+    if (e && 'preventDefault' in e) e.preventDefault();
+    
+    // Padding to keep button away from extreme edges
+    const padding = 20;
+    const x = Math.random() * (window.innerWidth - 150 - padding * 2) + padding;
+    const y = Math.random() * (window.innerHeight - 100 - padding * 2) + padding;
+    
+    setPosition({ top: `${y}px`, left: `${x}px` });
+    setNoCount(prev => prev + 1);
+  };
+
+  const yesButtonSize = noCount * 20 + 16;
+
+  if (!isClient) return null;
+
   return (
-    <div className="flex min-h-screen items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex min-h-screen w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
+    <main className="flex flex-col items-center justify-center min-h-screen bg-pink-50 p-4 overflow-hidden touch-none">
+      {yesPressed ? (
+        <div className="flex flex-col items-center animate-bounce">
+          <img 
+            src="https://media.tenor.com/gUiu1zyxfzYAAAAi/bear-kiss-bear-kisses.gif" 
+            alt="Bear Kissing" 
+            className="w-48 h-48 md:w-64 md:h-64"
+          />
+          <h1 className="text-4xl md:text-6xl font-bold my-6 text-center text-rose-600 drop-shadow-md p-2">
+            Yay!! I love you 💖
           </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+      ) : (
+        <div className="flex flex-col items-center w-full max-w-2xl text-center">
+          <img 
+            className="w-48 h-48 md:w-64 md:h-64 rounded-lg shadow-inner" 
+            src="https://gifdb.com/images/high/cute-love-bear-roses-ou7zho5oosxnpo6k.gif" 
+            alt="Cute Bear"
+          />
+          <h1 className="text-4xl md:text-6xl font-bold my-10 text-rose-500 font-serif leading-tight px-2">
+            Ms. Kristine, will you be my Valentine?
+          </h1>
+          
+          <div className="flex flex-col md:flex-row gap-6 items-center justify-center w-full relative min-h-[200px]">
+            <button
+              className="rounded-xl bg-green-500 text-white font-bold hover:bg-green-600 transition-all duration-200 shadow-xl px-8 py-3 z-10"
+              style={{ fontSize: `${yesButtonSize}px` }}
+              onClick={() => setYesPressed(true)}
+            >
+              Yes
+            </button>
+
+            <button
+              className={`rounded-xl bg-red-500 text-white font-bold py-3 px-8 shadow-lg touch-none
+                ${noCount > 0 ? 'fixed z-50' : 'relative z-10'}`}
+              style={noCount > 0 ? { 
+                top: position.top, 
+                left: position.left, 
+                transition: 'none', // Critical: Instant movement
+                pointerEvents: 'auto'
+              } : {}}
+              // Handles desktop
+              onMouseEnter={() => moveButton()}
+              // Handles mobile: Triggered as soon as finger touches
+              onTouchStart={(e) => moveButton(e)}
+              // Prevents accidental clicks
+              onClick={(e) => moveButton(e)}
+            >
+              {noCount === 0 ? "No" : phrases[Math.min(noCount, phrases.length - 1)]}
+            </button>
+          </div>
         </div>
-      </main>
-    </div>
+      )}
+    </main>
   );
 }
